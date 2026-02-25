@@ -1,0 +1,7 @@
+todo:
+  api:
+    base-url: http://localhost:8080
+
+spring:
+  main:
+    web-application-type: none
