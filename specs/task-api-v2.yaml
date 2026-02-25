@@ -1,0 +1,181 @@
+openapi: 3.0.3
+info:
+  title: Task API
+  version: 2.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v2/tasks:
+    get:
+      operationId: listTasks
+      summary: List tasks filtered by status
+      parameters:
+        - name: status
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/TaskStatus'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskListResponse'
+    post:
+      operationId: createTask
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+  /api/v2/tasks/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getTask
+      summary: Get a task by ID
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+    patch:
+      operationId: updateTask
+      summary: Partially update a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+    delete:
+      operationId: deleteTask
+      summary: Delete a task
+      responses:
+        '204':
+          description: Deleted
+components:
+  schemas:
+    TaskStatus:
+      type: string
+      enum:
+        - PENDING
+        - IN_PROGRESS
+        - DONE
+    TaskPriority:
+      type: string
+      enum:
+        - LOW
+        - MEDIUM
+        - HIGH
+    TaskMetadata:
+      type: object
+      required:
+        - createdAt
+        - updatedAt
+        - createdBy
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+    Task:
+      type: object
+      required:
+        - id
+        - name
+        - status
+        - priority
+        - metadata
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        summary:
+          type: string
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        priority:
+          $ref: '#/components/schemas/TaskPriority'
+        metadata:
+          $ref: '#/components/schemas/TaskMetadata'
+    ResponseMeta:
+      type: object
+      properties:
+        requestId:
+          type: string
+    TaskResponse:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          $ref: '#/components/schemas/Task'
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+    TaskListResponse:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+    CreateTaskRequest:
+      type: object
+      required:
+        - name
+        - priority
+      properties:
+        name:
+          type: string
+        summary:
+          type: string
+        priority:
+          $ref: '#/components/schemas/TaskPriority'
+    UpdateTaskRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        summary:
+          type: string
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        priority:
+          $ref: '#/components/schemas/TaskPriority'
